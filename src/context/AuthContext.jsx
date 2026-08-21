@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 
 const AuthContext = createContext();
 
@@ -18,16 +18,23 @@ export const AuthProvider = ({ children }) => {
   });
 
   const login = async (email, password) => {
-    const res = await axios.post('/api/auth/login', { email, password });
-    if (res.data.success && res.data.data) {
-      const authData = res.data.data;
-      setToken(authData.token);
-      setUser(authData);
-      localStorage.setItem('nandhas_admin_token', authData.token);
-      localStorage.setItem('nandhas_admin_user', JSON.stringify(authData));
-      return { success: true };
+    try {
+      const res = await api.post('/auth/login', { email, password });
+      if (res.data.success && res.data.data) {
+        const authData = res.data.data;
+        setToken(authData.token);
+        setUser(authData);
+        localStorage.setItem('nandhas_admin_token', authData.token);
+        localStorage.setItem('nandhas_admin_user', JSON.stringify(authData));
+        return { success: true };
+      }
+      return { success: false, message: res.data.message || 'Login failed' };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || 'Invalid email or password. Please try again.',
+      };
     }
-    return { success: false, message: res.data.message || 'Login failed' };
   };
 
   const logout = () => {

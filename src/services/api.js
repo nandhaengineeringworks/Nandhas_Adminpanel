@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+export const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://api.nandhas.in/api';
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -113,7 +115,7 @@ export const updateEnquiryStatus = async (id, statusData) => {
   return res.data.data;
 };
 
-export const exportEnquiriesCsvUrl = () => '/api/admin/enquiries/export/csv';
+export const exportEnquiriesCsvUrl = () => `${API_BASE_URL}/admin/enquiries/export/csv`;
 
 export const exportEnquiriesCsv = async () => {
   const res = await api.get('/admin/enquiries/export/csv', {
