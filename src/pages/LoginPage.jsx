@@ -13,10 +13,21 @@ export default function LoginPage() {
   const navigate = useNavigate();
 
   const handleSubmit = async (event) => {
-    event.preventDefault(); setLoading(true); setError(null);
-    try { await login(email, password); navigate('/'); }
-    catch (err) { setError(err.response?.data?.message || 'Invalid email or password. Please try again.'); }
-    finally { setLoading(false); }
+    event.preventDefault();
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await login(email, password);
+      if (res && res.success) {
+        navigate('/');
+      } else {
+        setError(res?.message || 'Invalid email or password. Please try again.');
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Invalid email or password. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
