@@ -203,19 +203,17 @@ export default function BannerManagerPage() {
     // Local instant preview
     const localUrl = URL.createObjectURL(file);
     if (deviceType === 'desktop') {
-      setCurrentConfig(prev => ({ ...prev, desktopImageUrl: localUrl }));
       setUploadingDesktop(true);
+      // Removed direct state mutation with localUrl to prevent saving blob URL
     } else if (deviceType === 'mobile') {
-      setCurrentConfig(prev => ({ ...prev, mobileImageUrl: localUrl }));
       setUploadingMobile(true);
     } else if (deviceType === 'tablet') {
-      setCurrentConfig(prev => ({ ...prev, tabletImageUrl: localUrl }));
       setUploadingTablet(true);
     }
 
     try {
       const uploadedAsset = await uploadMedia(file, 'banners');
-      const serverUrl = uploadedAsset?.fileUrl || uploadedAsset?.url || localUrl;
+      const serverUrl = uploadedAsset?.fileUrl || uploadedAsset?.url;
 
       if (deviceType === 'desktop') {
         setCurrentConfig(prev => ({ ...prev, desktopImageUrl: serverUrl }));
