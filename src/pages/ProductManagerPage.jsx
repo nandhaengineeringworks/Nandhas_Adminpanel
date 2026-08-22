@@ -55,6 +55,7 @@ export default function ProductManagerPage() {
   const [activeStep, setActiveStep] = useState(1); // 1 to 13 (12 field groups + 13 Preview)
   const [isSaving, setIsSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [imagePreview, setImagePreview] = useState(null);
 
   const fileInputRef = useRef(null);
 
@@ -307,11 +308,11 @@ export default function ProductManagerPage() {
 
     setUploadingImage(true);
     const localUrl = URL.createObjectURL(file);
-    setFormData(prev => ({ ...prev, primaryImageUrl: localUrl }));
+    setImagePreview(localUrl);
 
     try {
       const asset = await uploadMedia(file, 'products');
-      const serverUrl = asset?.fileUrl || asset?.url || localUrl;
+      const serverUrl = asset?.fileUrl || asset?.url;
       setFormData(prev => ({ ...prev, primaryImageUrl: serverUrl }));
     } catch (err) {
       console.warn('Fallback to local file URL', err);
@@ -1001,6 +1002,8 @@ export default function ProductManagerPage() {
                         <div className="w-24 h-24 bg-white rounded-2xl overflow-hidden border border-slate-200 shrink-0 flex items-center justify-center">
                           {uploadingImage ? (
                             <Loader2 className="w-6 h-6 text-accent-orange animate-spin" />
+                          ) : imagePreview ? (
+                            <img src={imagePreview} alt="Product" className="w-full h-full object-cover" />
                           ) : formData.primaryImageUrl ? (
                             <img src={formData.primaryImageUrl} alt="Product" className="w-full h-full object-cover" />
                           ) : (
